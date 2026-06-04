@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f7fa;
+      padding: 20px;
+    }
+    .card {
+      max-width: 700px;
+      background: white;
+      padding: 20px;
+      margin: auto;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px;
+      width: 100%;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+    .result {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>📦 Inventory Form (Excel Online)</h2>
+
+
+
+  <label>รหัสสินค้า</label>
+  <input id="productCode">
+
+  <label>ชื่อสินค้า</label>
+  <input id="productName">
+
+  <label>หมวดหมู่</label>
+  <input id="category">
+
+  <label>จำนวนคงเหลือ</label>
+  <input type="number" id="stockQty">
+
+  <label>จุดสั่งซื้อใหม่</label>
+  <input type="number" id="reorderPoint">
+
+  <label>ราคาทุน/หน่วย</label>
+  <input type="number" id="costPerUnit">
+
+  <label>ราคาขาย/หน่วย</label>
+  <input type="number" id="sellPerUnit">
+
+  <label>สถานะหมายเหตุ</label>
+  <textarea id="statusNote"></textarea>
+
+  <button onclick="submitForm()">บันทึกข้อมูล</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const FLOW_URL = "https://default134171e2dc584d95b701c2bbe06224.e5.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/78ccd56729c6454eb7170c5a8d0591e2/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=PnHwJwGrngGh94H1bqbQyLVEk68zdqWJEghciiyPakM";
+async function submitForm() {
+  const url = FLOW_URL;
+
+  const stock = Number(document.getElementById("stockQty").value || 0);
+  const cost = Number(document.getElementById("costPerUnit").value || 0);
+
+  const data = {
+    productCode: document.getElementById("productCode").value,
+    productName: document.getElementById("productName").value,
+    category: document.getElementById("category").value,
+    stockQty: stock,
+    reorderPoint: Number(document.getElementById("reorderPoint").value || 0),
+    costPerUnit: cost,
+    sellPerUnit: Number(document.getElementById("sellPerUnit").value || 0),
+    inventoryValue: stock * cost,
+    statusNote: document.getElementById("statusNote").value,
+    submittedAt: new Date().toISOString(),
+    source: "inventory-web"
+  };
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+
+
+if(res.ok){
+  document.getElementById("result").innerText = "✅ บันทึกสำเร็จ!";
+
+  document.getElementById("productCode").value = "";
+  document.getElementById("productName").value = "";
+  document.getElementById("category").value = "";
+  document.getElementById("stockQty").value = "";
+  document.getElementById("reorderPoint").value = "";
+  document.getElementById("costPerUnit").value = "";
+  document.getElementById("sellPerUnit").value = "";
+  document.getElementById("statusNote").value = "";
+
+document.getElementById("productCode").focus();
+
+} else {
+  document.getElementById("result").innerText = "❌ Error: " + res.status;
+}
+
+
+  } catch(err) {
+    document.getElementById("result").innerText = "❌ " + err.message;
+  }
+}
+</script>
+
+</body>
+</html>
